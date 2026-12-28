@@ -10,49 +10,25 @@ const Messages = () => {
 	const lastMessageRef = useRef();
 
 	useEffect(() => {
-		setTimeout(() => {
-			lastMessageRef.current?.scrollIntoView({ behavior: "smooth" });
-		}, 100);
+		lastMessageRef.current?.scrollIntoView({ behavior: "smooth" });
 	}, [messages]);
 
 	return (
-		<div className='px-4 flex-1 overflow-auto'>
+		<div className='message-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6'>
 			{!loading &&
-				messages.length > 0 &&
-				messages.map((message) => (
-					<div key={message._id} ref={lastMessageRef}>
+				messages.map((message, index) => (
+					<div key={message._id} ref={index === messages.length - 1 ? lastMessageRef : null}>
 						<Message message={message} />
 					</div>
 				))}
 
 			{loading && [...Array(3)].map((_, idx) => <MessageSkeleton key={idx} />)}
 			{!loading && messages.length === 0 && (
-				<p className='text-center'>Send a message to start the conversation</p>
+				<p className='m-auto max-w-xs text-center text-sm leading-6 text-slate-500'>
+					This is the beginning of your conversation. Send a message to say hello.
+				</p>
 			)}
 		</div>
 	);
 };
 export default Messages;
-
-// STARTER CODE SNIPPET
-// import Message from "./Message";
-
-// const Messages = () => {
-// 	return (
-// 		<div className='px-4 flex-1 overflow-auto'>
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 			<Message />
-// 		</div>
-// 	);
-// };
-// export default Messages;

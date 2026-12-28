@@ -1,56 +1,28 @@
-import { useState } from "react";
 import { IoSearchSharp } from "react-icons/io5";
-import useConversation from "../../zustand/useConversation";
-import useGetConversations from "../../hooks/useGetConversations";
-import toast from "react-hot-toast";
 
-const SearchInput = () => {
-	const [search, setSearch] = useState("");
-	const { setSelectedConversation } = useConversation();
-	const { conversations } = useGetConversations();
-
-	const handleSubmit = (e) => {
-		e.preventDefault();
-		if (!search) return;
-		if (search.length < 3) {
-			return toast.error("Search term must be at least 3 characters long");
-		}
-
-		const conversation = conversations.find((c) => c.fullName.toLowerCase().includes(search.toLowerCase()));
-
-		if (conversation) {
-			setSelectedConversation(conversation);
-			setSearch("");
-		} else toast.error("No such user found!");
-	};
+const SearchInput = ({ searchTerm, setSearchTerm }) => {
 	return (
-		<form onSubmit={handleSubmit} className='flex items-center gap-2'>
+		<label className='flex h-11 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-50'>
+			<IoSearchSharp className='h-4 w-4 shrink-0 text-slate-400' aria-hidden='true' />
 			<input
 				type='text'
-				placeholder='Search…'
-				className='input input-bordered rounded-full'
-				value={search}
-				onChange={(e) => setSearch(e.target.value)}
+				placeholder='Search conversations'
+				aria-label='Search conversations'
+				className='min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400'
+				value={searchTerm}
+				onChange={(e) => setSearchTerm(e.target.value)}
 			/>
-			<button type='submit' className='btn btn-circle bg-sky-500 text-white'>
-				<IoSearchSharp className='w-6 h-6 outline-none' />
-			</button>
-		</form>
+			{searchTerm && (
+				<button
+					type='button'
+					onClick={() => setSearchTerm("")}
+					className='text-xs font-semibold text-indigo-600 hover:text-indigo-700'
+					aria-label='Clear search'
+				>
+					Clear
+				</button>
+			)}
+		</label>
 	);
 };
 export default SearchInput;
-
-// STARTER CODE SNIPPET
-// import { IoSearchSharp } from "react-icons/io5";
-
-// const SearchInput = () => {
-// 	return (
-// 		<form className='flex items-center gap-2'>
-// 			<input type='text' placeholder='Search…' className='input input-bordered rounded-full' />
-// 			<button type='submit' className='btn btn-circle bg-sky-500 text-white'>
-// 				<IoSearchSharp className='w-6 h-6 outline-none' />
-// 			</button>
-// 		</form>
-// 	);
-// };
-// export default SearchInput;
