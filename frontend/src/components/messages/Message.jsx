@@ -1,6 +1,7 @@
 import { useAuthContext } from "../../context/AuthContext";
 import { extractTime } from "../../utils/extractTime";
 import useConversation from "../../zustand/useConversation";
+import Avatar from "../Avatar";
 
 const Message = ({ message }) => {
 	const { authUser } = useAuthContext();
@@ -8,7 +9,7 @@ const Message = ({ message }) => {
 	const fromMe = message.senderId === authUser._id;
 	const formattedTime = extractTime(message.createdAt);
 	const chatClassName = fromMe ? "chat-end" : "chat-start";
-	const profilePic = fromMe ? authUser.profilePic : selectedConversation?.profilePic;
+	const senderName = fromMe ? authUser.fullName : selectedConversation?.fullName;
 	const bubbleBgColor = fromMe ? "bg-indigo-600 text-white" : "bg-white text-slate-800 shadow-sm ring-1 ring-slate-200";
 
 	const shakeClass = message.shouldShake ? "shake" : "";
@@ -16,9 +17,7 @@ const Message = ({ message }) => {
 	return (
 		<div className={`chat mb-2 ${chatClassName}`}>
 			<div className='chat-image avatar'>
-				<div className='w-9 rounded-full'>
-					<img alt='' src={profilePic} />
-				</div>
+				<Avatar name={senderName} className='h-9 w-9 text-[10px]' />
 			</div>
 			<div className={`chat-bubble max-w-[min(80vw,38rem)] break-words ${bubbleBgColor} ${shakeClass}`}>
 				{message.message}

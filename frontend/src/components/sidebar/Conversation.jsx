@@ -1,7 +1,8 @@
 import { useSocketContext } from "../../context/SocketContext";
 import useConversation from "../../zustand/useConversation";
+import Avatar from "../Avatar";
 
-const Conversation = ({ conversation, lastIdx, emoji }) => {
+const Conversation = ({ conversation }) => {
 	const { selectedConversation, setSelectedConversation } = useConversation();
 
 	const isSelected = selectedConversation?._id === conversation._id;
@@ -18,11 +19,7 @@ const Conversation = ({ conversation, lastIdx, emoji }) => {
 			aria-current={isSelected ? "true" : undefined}
 		>
 			<div className='relative shrink-0'>
-				<img
-					className='h-12 w-12 rounded-full object-cover ring-2 ring-white'
-					src={conversation.profilePic}
-					alt=''
-				/>
+				<Avatar name={conversation.fullName} className='h-12 w-12 text-sm ring-2 ring-white' />
 				{isOnline && (
 					<span
 						className='absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500'

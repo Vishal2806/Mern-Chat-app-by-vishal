@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { BsChatSquareText } from "react-icons/bs";
 import { useAuthContext } from "../../context/AuthContext";
+import useConversation from "../../zustand/useConversation";
+import Avatar from "../Avatar";
 import Conversations from "./Conversations";
 import LogoutButton from "./LogoutButton";
 import SearchInput from "./SearchInput";
@@ -8,9 +10,14 @@ import SearchInput from "./SearchInput";
 const Sidebar = () => {
 	const [searchTerm, setSearchTerm] = useState("");
 	const { authUser } = useAuthContext();
+	const { selectedConversation } = useConversation();
 
 	return (
-		<aside className='flex h-full w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px]'>
+		<aside
+			className={`h-full w-full shrink-0 flex-col border-r border-slate-200 bg-white md:w-[340px] ${
+				selectedConversation ? "hidden md:flex" : "flex"
+			}`}
+		>
 			<div className='flex items-center gap-3 border-b border-slate-100 px-5 py-5'>
 				<div className='flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200'>
 					<BsChatSquareText className='h-5 w-5' aria-hidden='true' />
@@ -34,11 +41,7 @@ const Sidebar = () => {
 			<Conversations searchTerm={searchTerm} />
 
 			<div className='mt-auto flex items-center gap-3 border-t border-slate-100 px-4 py-4'>
-				<img
-					className='h-10 w-10 rounded-full object-cover ring-2 ring-slate-100'
-					src={authUser.profilePic}
-					alt=''
-				/>
+				<Avatar name={authUser.fullName} className='h-10 w-10 text-xs ring-2 ring-slate-100' />
 				<div className='min-w-0 flex-1'>
 					<p className='truncate text-sm font-semibold text-slate-800'>{authUser.fullName}</p>
 					<p className='text-xs text-slate-500'>Personal account</p>

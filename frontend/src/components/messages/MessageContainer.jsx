@@ -5,6 +5,7 @@ import Messages from "./Messages";
 import { BsArrowLeft, BsChatSquareText } from "react-icons/bs";
 import { useAuthContext } from "../../context/AuthContext";
 import { useSocketContext } from "../../context/SocketContext";
+import Avatar from "../Avatar";
 
 const MessageContainer = () => {
 	const { selectedConversation, setSelectedConversation } = useConversation();
@@ -34,11 +35,7 @@ const MessageContainer = () => {
 						>
 							<BsArrowLeft className='h-5 w-5' />
 						</button>
-						<img
-							className='h-11 w-11 rounded-full object-cover'
-							src={selectedConversation.profilePic}
-							alt=''
-						/>
+						<Avatar name={selectedConversation.fullName} className='h-11 w-11 text-sm' />
 						<div className='min-w-0 flex-1'>
 							<p className='truncate text-sm font-bold text-slate-900'>{selectedConversation.fullName}</p>
 							<p className='mt-1 flex items-center gap-1.5 text-xs text-slate-500'>
