@@ -4,7 +4,7 @@ import generateTokenAndSetCookie from "../utils/generateToken.js";
 
 export const signup = async (req, res) => {
 	try {
-		const { fullName, username, password, confirmPassword, gender } = req.body;
+		const { fullName, username, password, confirmPassword } = req.body;
 
 		if (password !== confirmPassword) {
 			return res.status(400).json({ error: "Passwords don't match" });
@@ -20,17 +20,10 @@ export const signup = async (req, res) => {
 		const salt = await bcrypt.genSalt(10);
 		const hashedPassword = await bcrypt.hash(password, salt);
 
-		// https://avatar-placeholder.iran.liara.run/
-
-		const boyProfilePic = `https://avatar.iran.liara.run/public/boy?username=${username}`;
-		const girlProfilePic = `https://avatar.iran.liara.run/public/girl?username=${username}`;
-
 		const newUser = new User({
 			fullName,
 			username,
 			password: hashedPassword,
-			gender,
-			profilePic: gender === "male" ? boyProfilePic : girlProfilePic,
 		});
 
 		if (newUser) {
@@ -42,7 +35,6 @@ export const signup = async (req, res) => {
 				_id: newUser._id,
 				fullName: newUser.fullName,
 				username: newUser.username,
-				profilePic: newUser.profilePic,
 			});
 		} else {
 			res.status(400).json({ error: "Invalid user data" });
@@ -69,7 +61,6 @@ export const login = async (req, res) => {
 			_id: user._id,
 			fullName: user.fullName,
 			username: user.username,
-			profilePic: user.profilePic,
 		});
 	} catch (error) {
 		console.log("Error in login controller", error.message);
@@ -83,6 +74,51 @@ export const logout = (req, res) => {
 		res.status(200).json({ message: "Logged out successfully" });
 	} catch (error) {
 		console.log("Error in logout controller", error.message);
+		res.status(500).json({ error: "Internal Server Error" });
+	}
+};
+
+export const updateProfile = async (req, res) => {
+	try {
+		const fullName = typeof req.body?.fullName === "string" ? req.body.fullName.trim() : "";
+		const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+
+		if (!fullName || !username) {
+			return res.status(400).json({ error: "Full name and username are required" });
+		}
+		if (fullName.length > 80 || username.length > 40) {
+			return res.status(400).json({ error: "Profile fields are too long" });
+		}
+
+		const existingUser = await User.findOne({
+			username,
+			_id: { $ne: req.user._id },
+		});
+		if (existingUser) {
+			return res.status(409).json({ error: "Username already exists" });
+		}
+
+		const updatedUser = await User.findByIdAndUpdate(
+			req.user._id,
+			{ $set: { fullName, username } },
+			{ new: true, runValidators: true }
+		).select("_id fullName username");
+
+		if (!updatedUser) {
+			return res.status(404).json({ error: "User not found" });
+		}
+
+		res.status(200).json({
+			_id: updatedUser._id,
+			fullName: updatedUser.fullName,
+			username: updatedUser.username,
+		});
+	} catch (error) {
+		if (error.code === 11000) {
+			return res.status(409).json({ error: "Username already exists" });
+		}
+
+		console.log("Error in updateProfile controller", error.message);
 		res.status(500).json({ error: "Internal Server Error" });
 	}
 };
